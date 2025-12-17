@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | Avant-Garde Digital Showcase</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Space+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030303;
+            --text-color: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #fff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* --- Noise Overlay for Artistic Texture --- */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.05;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+        }
+
+        /* --- Typography --- */
+        h1, h2, h3, .display-font {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+        }
+
+        .outline-text {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+            transition: 0.3s;
+        }
+
+        /* --- Custom Cursor --- */
+        .cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 1px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference; /* Cool inversion effect */
+            transition: width 0.3s, height 0.3s, background 0.3s;
+        }
+
+        .cursor.hovered {
+            width: 80px;
+            height: 80px;
+            background: white;
+            mix-blend-mode: difference;
+            border: none;
+        }
+
+        /* --- Pure CSS 3D Gyroscope Object --- */
+        .scene-3d {
+            perspective: 1000px;
+            width: 300px;
+            height: 300px;
+            position: absolute;
+            right: 10%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gyro {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateGyro 20s infinite linear;
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px rgba(255,255,255,0.05);
+        }
+
+        .ring-1 { width: 300px; height: 300px; border-color: rgba(255,255,255,0.6); transform: translate(-50%, -50%) rotateX(90deg); }
+        .ring-2 { width: 250px; height: 250px; transform: translate(-50%, -50%) rotateY(90deg); }
+        .ring-3 { width: 200px; height: 200px; border-color: rgba(255,255,255,0.8); }
+
+        @keyframes rotateGyro {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        /* --- Navigation --- */
+        .glass-nav {
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .nav-link {
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff !important;
+            position: relative;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-heading {
+            font-size: 7vw;
+            line-height: 0.9;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Anti-Gravity Gallery Section --- */
+        .gallery-void {
+            position: relative;
+            height: 250vh; /* Very tall to allow scrolling */
+            width: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #111 0%, #000 70%);
+        }
+
+        .floating-item {
+            position: absolute;
+            will-change: transform;
+            transition: filter 0.3s;
+        }
+
+        .floating-item:hover {
+            z-index: 50;
+            filter: brightness(1.2);
+        }
+
+        .media-container {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 4px; /* Minimal border radius */
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .media-container img, .media-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Sizes for floating items */
+        .size-lg { width: 35vw; height: 20vw; }
+        .size-md { width: 20vw; height: 25vw; }
+        .size-sm { width: 15vw; height: 15vw; }
+
+        /* --- Manifesto / Text Reveal --- */
+        .manifesto {
+            padding: 10rem 0;
+            background: #000;
+        }
+        
+        .reveal-text {
+            font-size: 3rem;
+            line-height: 1.2;
+            color: rgba(255,255,255,0.2); /* Dim by default */
+            background: linear-gradient(to right, #fff 50%, rgba(255,255,255,0.2) 50%);
+            background-size: 200% 100%;
+            background-position: 100% 0;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: background-position 0.5s;
+        }
+
+        /* --- Infinite Marquee --- */
+        .marquee-container {
+            padding: 4rem 0;
+            background: var(--bg-color);
+            overflow: hidden;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            animation: marqueeScroll 20s linear infinite;
+        }
+        
+        .marquee-item {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            padding: 0 2rem;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+            color: transparent;
+            transition: 0.3s;
+        }
+
+        .marquee-item:hover {
+            color: white;
+            -webkit-text-stroke: 1px white;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- Footer --- */
+        footer {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #222;
+        }
+
+        .magnetic-btn {
+            padding: 2rem 4rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 100px;
+            background: transparent;
+            color: white;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.5rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .magnetic-btn:hover {
+            color: black;
+            border-color: white;
+        }
+
+        .magnetic-btn:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .hero-heading { font-size: 15vw; }
+            .scene-3d { opacity: 0.3; right: -20%; }
+            .size-lg, .size-md, .size-sm { width: 70vw; height: auto; aspect-ratio: 16/9; }
+            .gallery-void { height: 150vh; }
+            .reveal-text { font-size: 1.8rem; }
+            .cursor { display: none; }
+            body { cursor: auto; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Noise Texture Overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="#" class="text-white text-decoration-none fw-bold interactable" style="font-family: 'Syncopate'; font-weight:700;">Aksht</a>
+            <div class="d-flex gap-4">
+                <a href="#work" class="nav-link interactable">Work</a>
+                <a href="#studio" class="nav-link interactable">Studio</a>
+                <a href="#contact" class="nav-link interactable">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container position-relative z-2">
+            <div class="row">
+                <div class="col-lg-10">
+                    <p class="text-uppercase letter-spacing-2 mb-4 text-secondary" data-lag="0.2">Digital Brand Experience</p>
+                    <h1 class="hero-heading text-white">
+                        <div class="overflow-hidden"><span class="d-block slide-up">WE CRAFT</span></div>
+                        <div class="overflow-hidden"><span class="d-block slide-up" style="color: transparent; -webkit-text-stroke: 2px white;">DIGITAL</span></div>
+                        <div class="overflow-hidden"><span class="d-block slide-up">REALITIES</span></div>
+                    </h1>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3D Element (CSS Only) -->
+        <div class="scene-3d">
+            <div class="gyro">
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+                <div class="ring ring-3"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Infinite Marquee -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span class="marquee-item">STRATEGY</span>
+            <span class="marquee-item">DESIGN</span>
+            <span class="marquee-item">DEVELOPMENT</span>
+            <span class="marquee-item">MOTION</span>
+            <span class="marquee-item">STRATEGY</span>
+            <span class="marquee-item">DESIGN</span>
+            <span class="marquee-item">DEVELOPMENT</span>
+            <span class="marquee-item">MOTION</span>
+        </div>
+    </div>
+
+    <!-- Anti-Gravity Floating Gallery (The "Google Gravity" feel) -->
+    <section id="work" class="gallery-void">
+        
+        <!-- Item 1 (Top Left) -->
+        <div class="floating-item size-md interactable" style="top: 10%; left: 10%;" data-speed="0.2">
+            <div class="media-container">
+                <video autoplay muted loop playsinline>
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" alt="Abstract Art">
+                </video>
+            </div>
+            <p class="mt-2 small text-uppercase text-secondary">Project 001 <br> <span class="text-white">Neural Net</span></p>
+        </div>
+
+        <!-- Item 2 (Top Right) -->
+        <div class="floating-item size-lg interactable" style="top: 20%; right: 5%;" data-speed="0.6">
+            <div class="media-container">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" alt="Abstract Art">
+            </div>
+            <p class="mt-2 small text-uppercase text-secondary">Project 002 <br> <span class="text-white">Liquid Data</span></p>
+        </div>
+
+        <!-- Item 3 (Center) -->
+        <div class="floating-item size-sm interactable" style="top: 45%; left: 40%; z-index: 2;" data-speed="1.2">
+            <div class="media-container">
+                 <video autoplay muted loop playsinline>
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-ink-swirling-in-water-2856-large.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <!-- Item 4 (Bottom Left) -->
+        <div class="floating-item size-lg interactable" style="top: 60%; left: 5%;" data-speed="0.4">
+            <div class="media-container">
+                <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2670&auto=format&fit=crop" alt="Neon">
+            </div>
+            <p class="mt-2 small text-uppercase text-secondary">Project 003 <br> <span class="text-white">Cyber Vibe</span></p>
+        </div>
+
+        <!-- Item 5 (Bottom Right) -->
+        <div class="floating-item size-md interactable" style="top: 75%; right: 15%;" data-speed="0.9">
+            <div class="media-container">
+                <video autoplay muted loop playsinline>
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-waves-coming-to-the-beach-5016-large.mp4" type="video/mp4">
+                </video>
+            </div>
+             <p class="mt-2 small text-uppercase text-secondary">Project 004 <br> <span class="text-white">Tidal Force</span></p>
+        </div>
+
+    </section>
+
+    <!-- Manifesto / Text Reveal -->
+    <section id="studio" class="manifesto">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 offset-lg-2">
+                    <p class="text-secondary text-uppercase mb-5">The Philosophy</p>
+                    <!-- Each span will be triggered to light up on scroll -->
+                    <div class="reveal-text-wrapper">
+                        <p class="reveal-text">We don't just build websites.</p>
+                        <p class="reveal-text">We construct digital monuments.</p>
+                        <p class="reveal-text">Using code as our canvas,</p>
+                        <p class="reveal-text">and data as our paint.</p>
+                        <p class="reveal-text">The future is not just seen,</p>
+                        <p class="reveal-text text-white">it is experienced.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="text-center">
+            <h2 class="display-1 fw-bold mb-5" style="font-size: 8vw;">AKsht</h2>
+            <a href="#" class="magnetic-btn interactable">Contact Us</a>
+        </div>
+        <div class="w-100 d-flex justify-content-between px-5 mt-5 text-secondary text-uppercase" style="font-size: 0.8rem;">
+            <span>Aether &copy; 2024</span>
+            <span>Made on Earth</span>
+        </div>
+    </footer>
+
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Lenis for Smooth Scrolling -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <script>
+        // 1. Initialize Lenis (Smooth Scroll)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            smooth: true
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Connect GSAP to Lenis
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 2. Custom Cursor Logic
+        const cursor = document.querySelector('.cursor');
+        const interactables = document.querySelectorAll('.interactable');
+
+        document.addEventListener('mousemove', (e) => {
+            // Smoothly move cursor
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // 3. Hero Animations
+        gsap.from(".slide-up", {
+            y: 100,
+            opacity: 0,
+            duration: 1.5,
+            stagger: 0.2,
+            ease: "power4.out",
+            delay: 0.5
+        });
+
+        // 4. "Anti-Gravity" Floating Effect
+        // This selects items and moves them at different speeds relative to scroll
+        const floatingItems = document.querySelectorAll('.floating-item');
+        
+        floatingItems.forEach((item, index) => {
+            const speed = item.getAttribute('data-speed');
+            
+            gsap.to(item, {
+                y: -200 * speed, // Move up as we scroll down
+                rotation: index % 2 === 0 ? 10 : -10, // Slight rotation
+                scrollTrigger: {
+                    trigger: ".gallery-void",
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1 // Smooths the animation linked to scrollbar
+                }
+            });
+        });
+
+        // 5. Text Reveal Animation
+        const textLines = document.querySelectorAll('.reveal-text');
+        
+        textLines.forEach(line => {
+            gsap.to(line, {
+                backgroundPosition: "0% 0%", // Slides the white gradient in
+                color: "#ffffff",
+                scrollTrigger: {
+                    trigger: line,
+                    start: "top 80%",
+                    end: "top 40%",
+                    scrub: 1
+                }
+            });
+        });
+
+        // 6. Magnetic Button Effect
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                gsap.to(btn, {
+                    x: x * 0.3, // Move button slightly towards mouse
+                    y: y * 0.3,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.5,
+                    ease: "elastic.out(1, 0.3)" // Snap back elastically
+                });
+            });
+        });
+
+    </script>
+</body>
+</html>
